@@ -10,6 +10,9 @@ let
   extraRc = # bash
     ''
       bindkey -v
+      # 停用 execute-named-cmd：zsh 內建把 vicmd 的 ':' 與 emacs 的 Esc-x 綁到它
+      bindkey -M vicmd -r ':'
+      bindkey -M emacs -r '^[x'
       ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=242'
       ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern regexp)
       bindkey -M vicmd 'k' history-substring-search-up
@@ -27,6 +30,8 @@ let
         zvm_bindkey viins '^r' fzf-history-widget
         zvm_bindkey viins '^t' fzf-file-widget
 
+        # zvm 載入後會重建 keymap，這裡再解除一次
+        bindkey -M vicmd -r ':'
       }
       zvm_after_init_commands+=(zvm_after_init)
 
