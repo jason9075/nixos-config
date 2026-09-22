@@ -22,10 +22,10 @@ let
 
       # Fix Ctrl-p and other bindings for zsh-vi-mode
       function zvm_after_init() {
-        zvm_bindkey insert '^p' up-line-or-history
-        zvm_bindkey insert '^n' down-line-or-history
-        zvm_bindkey insert '^r' fzf-history-widget
-        zvm_bindkey insert '^t' fzf-file-widget
+        zvm_bindkey viins '^p' up-line-or-history
+        zvm_bindkey viins '^n' down-line-or-history
+        zvm_bindkey viins '^r' fzf-history-widget
+        zvm_bindkey viins '^t' fzf-file-widget
 
       }
       zvm_after_init_commands+=(zvm_after_init)
@@ -116,26 +116,25 @@ in {
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
 
+    # nixpkgs 的 zsh plugin 是完整 package output，實體檔案在 <out>/share/<name>/。
+    # home-manager 預設 file = "<name>.plugin.zsh" 會指到不存在的路徑而靜默跳過，
+    # 因此 src 必須下鑽到 share/<name>，file 明確指定。
     plugins = [
       {
-        name = "zsh-autosuggestions";
-        src = pkgs.zsh-autosuggestions;
-      }
-      {
-        name = "zsh-syntax-highlighting";
-        src = pkgs.zsh-syntax-highlighting;
-      }
-      {
+        # 只有 site-functions，靠 fpath 生效（在 compinit 之前加入）
         name = "zsh-completions";
-        src = pkgs.zsh-completions;
+        src = "${pkgs.zsh-completions}/share/zsh/site-functions";
       }
       {
         name = "zsh-history-substring-search";
-        src = pkgs.zsh-history-substring-search;
+        src =
+          "${pkgs.zsh-history-substring-search}/share/zsh-history-substring-search";
+        file = "zsh-history-substring-search.zsh";
       }
       {
         name = "zsh-vi-mode";
-        src = pkgs.zsh-vi-mode;
+        src = "${pkgs.zsh-vi-mode}/share/zsh-vi-mode";
+        file = "zsh-vi-mode.zsh";
       }
     ];
 
