@@ -1334,7 +1334,8 @@
         "nixpkgs-stable": "nixpkgs-stable",
         "nixvim": "nixvim",
         "opencode-nix": "opencode-nix",
-        "stylix": "stylix"
+        "stylix": "stylix",
+        "hypr-computer-use-mcp": "hypr-computer-use-mcp"
       }
     },
     "rust-overlay": {
@@ -1680,6 +1681,29 @@
       "original": {
         "owner": "hyprwm",
         "repo": "xdg-desktop-portal-hyprland",
+        "type": "github"
+      }
+    },
+    "hypr-computer-use-mcp": {
+      "inputs": {
+        "flake-utils": [
+          "flake-utils"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1791815508,
+        "narHash": "sha256-EB8XRA0xtXr+uKbUcP9o83pwVE/Vchhp4QDWIlxWKek=",
+        "owner": "jason9075",
+        "repo": "hypr-computer-use-mcp",
+        "rev": "9096a640ad642a71129166d466f967a569baff69",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jason9075",
+        "repo": "hypr-computer-use-mcp",
         "type": "github"
       }
     }

@@ -11,6 +11,7 @@ import {
 import { readFileAsync } from "ags/file"
 import { createSubprocess, execAsync } from "ags/process"
 import { createPoll, interval } from "ags/time"
+import Gio from "gi://Gio?version=2.0"
 import GLib from "gi://GLib?version=2.0"
 import Hyprland from "gi://AstalHyprland"
 import Tray from "gi://AstalTray"
@@ -50,18 +51,51 @@ function ActionButton({
   )
 }
 
+// hypr-computer-use-mcp agent nest, hosted on workspace 1.
+const NEST_WS = 1
+// Agents think between tool calls, so "controlling" spans a gap, not just the instant of a call.
+const NEST_ACTIVE_WINDOW_S = 20
+const nestDir = GLib.build_filenamev([GLib.get_user_runtime_dir(), "hypr-cu"])
+
+type NestStatus = "none" | "idle" | "active"
+
+function nestStatus(): NestStatus {
+  try {
+    const state = Gio.File.new_for_path(GLib.build_filenamev([nestDir, "nest.json"]))
+    const [, bytes] = state.load_contents(null)
+    const { pid } = JSON.parse(new TextDecoder().decode(bytes)) as { pid: number }
+    // A crashed nest can leave its state file behind.
+    if (!GLib.file_test(`/proc/${pid}`, GLib.FileTest.EXISTS)) return "none"
+  } catch {
+    return "none"
+  }
+  try {
+    const activity = Gio.File.new_for_path(GLib.build_filenamev([nestDir, "activity"]))
+    const modified = activity
+      .query_info("time::modified", Gio.FileQueryInfoFlags.NONE, null)
+      .get_modification_date_time()
+    const age = GLib.get_real_time() / 1_000_000 - (modified?.to_unix() ?? 0)
+    return age < NEST_ACTIVE_WINDOW_S ? "active" : "idle"
+  } catch {
+    return "idle"
+  }
+}
+
 function Workspaces() {
   const hyprland = Hyprland.get_default()
   const focused = createBinding(hyprland, "focusedWorkspace")
   const workspaces = createBinding(hyprland, "workspaces")
   const [urgentIds, setUrgentIds] = createState<number[]>([])
+  const nest = createPoll<NestStatus>("none", 500, nestStatus)
 
   const urgentSignal = hyprland.connect("urgent", (_, client) => {
     const id = client.workspace.id
     if (!urgentIds().includes(id)) setUrgentIds([...urgentIds(), id])
   })
   const focusedSignal = hyprland.connect("notify::focused-workspace", () => {
-    const id = hyprland.focusedWorkspace.id
+    // Null while a monitor is being removed.
+    const id = hyprland.focusedWorkspace?.id
+    if (id === undefined) return
     setUrgentIds(urgentIds().filter((urgentId) => urgentId !== id))
   })
 
@@ -71,6 +105,7 @@ function Workspaces() {
   })
 
   const icons: Record<number, string> = {
+    1: "󰚩",
     7: "󰙯",
     8: "󰒱",
     9: "󰖟",
@@ -81,17 +116,29 @@ function Workspaces() {
     <box class="workspaces">
       {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((id) => {
         const cssClass = createComputed(() => {
-          if (focused().id === id) return "workspace active"
-          if (urgentIds().includes(id)) return "workspace urgent"
+          const nestClass =
+            id === NEST_WS && nest() !== "none" ? ` nest-${nest()}` : ""
+          if (focused()?.id === id) return `workspace active${nestClass}`
+          if (urgentIds().includes(id)) return `workspace urgent${nestClass}`
           if (workspaces().some((workspace) => workspace.id === id))
-            return "workspace occupied"
-          return "workspace empty"
+            return `workspace occupied${nestClass}`
+          return `workspace empty${nestClass}`
         })
 
         return (
           <button
             class={cssClass}
-            tooltipText={`Workspace ${id}`}
+            tooltipText={
+              id === NEST_WS
+                ? nest((status) =>
+                    status === "active"
+                      ? "Agent nest: agent is controlling"
+                      : status === "idle"
+                        ? "Agent nest: running, idle"
+                        : "Workspace 1 (agent nest off)",
+                  )
+                : `Workspace ${id}`
+            }
             onClicked={() => hyprland.dispatch("workspace", id.toString())}
           >
             <label label={icons[id] ?? id.toString()} />

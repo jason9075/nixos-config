@@ -122,6 +122,7 @@ in {
     ../../home/gui/swaync.nix
     ../../home/gui/zathura.nix # PDF Viewer
     ../../home/gui/zed.nix
+    ../../home/gui/agent-nest.nix # hypr-computer-use-mcp nest wallpaper + dock
     # ../../home/gui/qutebrowser.nix
     # ../../home/gui/vscode.nix
 
@@ -241,6 +242,7 @@ in {
 
     inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-cli
     inputs.codex-nix.packages.x86_64-linux.default
+    inputs.hypr-computer-use-mcp.packages.x86_64-linux.default
     inputs.herdr.packages.x86_64-linux.default
     inputs.fabric.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

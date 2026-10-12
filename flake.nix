@@ -286,6 +286,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Computer-use MCP server for Hyprland, shared by Claude Code and Codex
+    hypr-computer-use-mcp = {
+      url = "github:jason9075/hypr-computer-use-mcp";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-utils.follows = "flake-utils";
+    };
+
     # Terminal workspace manager for AI coding agents (not in nixpkgs)
     herdr = {
       url = "github:herdrdev/herdr";
