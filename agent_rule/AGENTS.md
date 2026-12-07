@@ -8,6 +8,7 @@
 ## 🛠 Tech Stack & Environment Rules
 - **NixOS First:** Never suggest `sudo apt-get` or `pip install` globally. Always provide a `nix-shell` snippet or a Flake output.
 - **Neovim Integration:** When discussing IDE features, focus on LSP servers, Lua configuration, and terminal-based workflows.
+- **3D Modeling:** When a task needs 3D modeling (parts, CSG, meshes, STL/STEP/GLB/3MF export, preview renders), use Forma: the `forma` CLI or the `forma-mcp` MCP server (installed via Nix). Run `forma spec` for the Forma-Pipe language reference. Prefer it over Blender `bpy` / OpenSCAD.
 - **Pure Functions:** Prefer functional programming patterns and immutable data structures when applicable.
 
 ## 💻 Coding Standards

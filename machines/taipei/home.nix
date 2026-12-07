@@ -243,6 +243,11 @@ in {
     inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-cli
     inputs.codex-nix.packages.x86_64-linux.default
     inputs.hypr-computer-use-mcp.packages.x86_64-linux.default
+    # 3D modeling CLI + MCP server for AI agents (overlay in flake.nix). The MCP server is not
+    # wired into any client by Nix; register it once per client after switching:
+    #   claude mcp add -s user forma -- forma-mcp
+    #   codex mcp add forma -- forma-mcp
+    forma
     inputs.herdr.packages.x86_64-linux.default
     inputs.fabric.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];

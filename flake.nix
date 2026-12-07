@@ -63,6 +63,29 @@
           inputs.claude-code.overlays.default
           inputs.opencode-nix.overlays.default
           (final: prev: {
+            # Forma: pure-Rust headless 3D modeling engine (CLI + MCP server).
+            # Upstream ships no flake and isn't in nixpkgs; build only the
+            # `forma` and `forma-mcp` binaries (server/wasm/cad crates are opt-in).
+            forma = final.rustPlatform.buildRustPackage rec {
+              pname = "forma";
+              version = "0.4.6";
+              src = final.fetchFromGitHub {
+                owner = "wrong-nebula";
+                repo = "forma";
+                tag = "v${version}";
+                hash = "sha256-TFRYByBbfQEBIibyqZto7cDuBwjLt8udbHlsqOSNtao=";
+              };
+              cargoHash = "sha256-SN0u/WNJIpPQZslwyXZENcWYnSPW2PDBVeh+xJBT0tw=";
+              cargoBuildFlags = [ "-p" "forma-cli" "-p" "forma-mcp" ];
+              cargoTestFlags = cargoBuildFlags;
+              meta = {
+                description = "Headless 3D polyhedral modeling engine for AI agents";
+                homepage = "https://github.com/wrong-nebula/forma";
+                license = final.lib.licenses.gpl3Plus;
+                mainProgram = "forma";
+              };
+            };
+
             # nixpkgs bumped rustdesk 1.4.6 -> 1.4.9 upstream (2026-09), and
             # the Sciter UI's native translate() bridge broke somewhere in
             # that range: buttons render with blank labels while layout/CSS
