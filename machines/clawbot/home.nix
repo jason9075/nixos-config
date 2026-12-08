@@ -44,6 +44,7 @@ in {
     ../../home/gui/rofi.nix # Useful for i3 as well
     ../../home/gui/dunst.nix
     ../../home/gui/zathura.nix # PDF Viewer
+    ../../home/gui/archive.nix # Archive MIME defaults for thunar-archive-plugin
     ../../home/gui/zed.nix
 
     # Keyboards

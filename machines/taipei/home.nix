@@ -121,6 +121,7 @@ in {
     ../../home/gui/rofi.nix
     ../../home/gui/swaync.nix
     ../../home/gui/zathura.nix # PDF Viewer
+    ../../home/gui/archive.nix # Archive MIME defaults for thunar-archive-plugin
     ../../home/gui/zed.nix
     ../../home/gui/agent-nest.nix # hypr-computer-use-mcp nest wallpaper + dock
     # ../../home/gui/qutebrowser.nix

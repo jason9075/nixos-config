@@ -73,6 +73,7 @@ in {
     ../../home/gui/rofi.nix
     ../../home/gui/mako.nix
     ../../home/gui/zathura.nix
+    ../../home/gui/archive.nix # Archive MIME defaults for thunar-archive-plugin
 
     # Keyboards
     ../../home/keyboards/fcitx.nix
