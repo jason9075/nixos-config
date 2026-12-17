@@ -185,9 +185,8 @@ in {
 
     # Communication
     slack
-    # buildFHSEnv apps: bwrap dies on Hyprland's inherited ambient CAP_SYS_NICE
-    (stripAmbientCaps zoom-us)
-    (stripAmbientCaps discord)
+    zoom-us
+    discord
     # webcord
 
     # Network
