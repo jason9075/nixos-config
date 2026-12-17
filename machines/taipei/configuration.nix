@@ -40,7 +40,15 @@
   # Astra VPN (Cisco IKEv1 + XAUTH). networkmanager-vpnc was removed from
   # nixpkgs (2026-09); libreswan's NM plugin needs the pluto daemon running.
   networking.networkmanager.plugins = with pkgs; [ networkmanager-libreswan ];
-  services.libreswan.enable = true;
+  services.libreswan = {
+    enable = true;
+    # Libreswan 5 drops IKEv1 globally (RFC 9395); the Astra gateway is IKEv1-only.
+    # Replaces the module default, whose virtual_private= is obsolete in 5.x.
+    configSetup = ''
+      protostack=netkey
+      ikev1-policy=accept
+    '';
+  };
   # Use NetworkManager to manage the network interfaces.
   networking.useDHCP = false;
 
