@@ -39,6 +39,14 @@
   networking.networkmanager.enable = true;
   # Astra VPN (Cisco IKEv1 + XAUTH). networkmanager-vpnc was removed from
   # nixpkgs (2026-09); libreswan's NM plugin needs the pluto daemon running.
+  # The NM profile is stateful (not managed here). Gateway negotiates
+  # 3des-md5/modp1024 in Aggressive Mode and wants the group as ID_KEY_ID
+  # (`@[VPN]`, not `VPN` which goes out as FQDN); Phase 2 picks aes128-sha1.
+  # Recreate with (secrets: pskvalue / xauthpassword via `+vpn.secrets`):
+  #   nmcli connection add type vpn vpn-type libreswan con-name Astra-IPsec vpn.data \
+  #     'ikev2=never, right=officevpn.astra.cloud, leftid=@[VPN], leftxauthusername=<user>,
+  #      aggrmode=yes, remote-peer-type=cisco, cisco-unity=yes, ike=3des-md5;modp1024,
+  #      esp=aes128-sha1\,3des-md5, pskinputmodes=save, xauthpasswordinputmodes=save'
   networking.networkmanager.plugins = with pkgs; [ networkmanager-libreswan ];
   services.libreswan = {
     enable = true;
