@@ -195,7 +195,6 @@ in {
     firefox
     wireguard-tools
     networkmanager
-    networkmanager-vpnc
     httptoolkit
 
     # Multimedia

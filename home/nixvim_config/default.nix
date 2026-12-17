@@ -218,7 +218,11 @@
       '';
 
       extraPlugins = with pkgs.vimPlugins; [
-        nightfox-nvim # colorscheme
+        # colorscheme; `nightfox.lib.vim.init` fails nixpkgs' require check on neovim 0.13
+        # (2026-12). Only that internal module is affected; drop once upstream fixes it.
+        (nightfox-nvim.overrideAttrs (old: {
+          nvimSkipModules = (old.nvimSkipModules or [ ]) ++ [ "nightfox.lib.vim.init" ];
+        }))
         nui-nvim # ui
         plenary-nvim # testing
         nvim-bufdel # buffer management

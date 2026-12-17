@@ -1,8 +1,10 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   gtk = {
     enable = true;
+    # HM 26.05 changed the default to null; keep GTK4 apps themed like GTK3.
+    gtk4.theme = config.gtk.theme;
     iconTheme = {
       package = (pkgs.catppuccin-papirus-folders.override {
         flavor = "mocha";

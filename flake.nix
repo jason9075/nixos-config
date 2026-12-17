@@ -122,6 +122,23 @@
               };
             };
 
+            # nixpkgs builds libreswan without DH group 2 (modp1024), but the
+            # legacy Cisco IKEv1 gateway behind the Astra VPN (formerly reached
+            # via the removed networkmanager-vpnc) still negotiates it.
+            # networkmanager-libreswan picks this up through `final`.
+            # The USE_DH2 block itself bit-rotted upstream (5.4.2): it still
+            # uses pre-rename field/enum names, so patch them to match modp1536.
+            libreswan = prev.libreswan.overrideAttrs (old: {
+              makeFlags = (old.makeFlags or [ ]) ++ [ "USE_DH2=true" ];
+              postPatch = (old.postPatch or "") + ''
+                substituteInPlace lib/libswan/ike_alg_ke.c \
+                  --replace-fail '.type = IKE_ALG_KEM,' '.type = &ike_alg_ke,' \
+                  --replace-fail 'IKEv2_KEM_MODP1024' 'IKEv2_KE_MODP1024' \
+                  --replace-fail '.kem_ops = &ike_alg_ke_modp_nss_ops,' \
+                    '.ke_ops = &ike_alg_ke_modp_nss_ops,'
+              '';
+            });
+
             # nixpkgs bumped rustdesk 1.4.6 -> 1.4.9 upstream (2026-09), and
             # the Sciter UI's native translate() bridge broke somewhere in
             # that range: buttons render with blank labels while layout/CSS
@@ -278,7 +295,7 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "nixpkgs/nixos-25.05";
+    nixpkgs-stable.url = "nixpkgs/nixos-26.11";
 
     home-manager-unstable = {
       url = "github:nix-community/home-manager/master";
@@ -286,7 +303,7 @@
     };
 
     home-manager-stable = {
-      url = "github:nix-community/home-manager/release-25.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 

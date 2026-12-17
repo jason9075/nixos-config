@@ -37,7 +37,10 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-  networking.networkmanager.plugins = with pkgs; [ networkmanager-vpnc ];
+  # Astra VPN (Cisco IKEv1 + XAUTH). networkmanager-vpnc was removed from
+  # nixpkgs (2026-09); libreswan's NM plugin needs the pluto daemon running.
+  networking.networkmanager.plugins = with pkgs; [ networkmanager-libreswan ];
+  services.libreswan.enable = true;
   # Use NetworkManager to manage the network interfaces.
   networking.useDHCP = false;
 

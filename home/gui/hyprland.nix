@@ -33,6 +33,8 @@ in {
   wayland.windowManager.hyprland = {
     enable = true;
     package = null;
+    # HM 26.05 defaults to Lua; `settings` below is written for hyprlang.
+    configType = "hyprlang";
     settings = {
       "$mod" = "SUPER";
       general = {
