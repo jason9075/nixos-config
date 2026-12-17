@@ -63,26 +63,62 @@
           inputs.claude-code.overlays.default
           inputs.opencode-nix.overlays.default
           (final: prev: {
-            # Forma: pure-Rust headless 3D modeling engine (CLI + MCP server).
-            # Upstream ships no flake and isn't in nixpkgs; build only the
-            # `forma` and `forma-mcp` binaries (server/wasm/cad crates are opt-in).
-            forma = final.rustPlatform.buildRustPackage rec {
-              pname = "forma";
-              version = "0.4.6";
+            # `programs.hyprland` grants the Hyprland binary CAP_SYS_NICE via
+            # security.wrappers so the compositor can self-renice to SCHED_RR.
+            # NixOS' wrapper.c raises file caps into the *ambient* set, which
+            # every exec()'d child inherits down the whole tree
+            # (Hyprland -> terminal -> shell -> app). Anything built with
+            # buildFHSEnv shells out to bwrap, and bwrap refuses to run for a
+            # non-setuid caller that unexpectedly carries capabilities
+            # ("bwrap: Unexpected capabilities but not setuid, old file caps
+            # config?"), so those apps can't launch at all.
+            #
+            # `setpriv --ambient-caps -all` clears the ambient set
+            # (PR_CAP_AMBIENT_CLEAR_ALL, needs no privilege) and then execs the
+            # real binary, stripping the inherited capability before bwrap ever
+            # sees it, without touching Hyprland's own CAP_SYS_NICE. This is the
+            # workaround Hyprland upstream recommends for the same bug
+            # (hyprwm/Hyprland discussion #14844 — the executor should be
+            # dropping ambient caps itself). Every executable under bin/ is
+            # wrapped, so .desktop entries resolving by name through PATH pick
+            # up the wrapper too.
+            stripAmbientCaps = pkg:
+              final.symlinkJoin {
+                name = "${pkg.pname or pkg.name}-noamb";
+                paths = [ pkg ];
+                nativeBuildInputs = [ final.makeWrapper ];
+                postBuild = ''
+                  for link in "$out"/bin/*; do
+                    target=$(readlink -f "$link")
+                    [ -x "$target" ] || continue
+                    rm "$link"
+                    makeWrapper ${final.util-linux}/bin/setpriv "$link" \
+                      --add-flags "--ambient-caps -all -- $target"
+                  done
+                '';
+              };
+
+            # Sculta (formerly Forma): pure-Rust headless 3D modeling engine
+            # (CLI + MCP server). Upstream ships no flake and isn't in nixpkgs;
+            # build only the `sculta` and `sculta-mcp` binaries
+            # (server/wasm/cad crates are opt-in).
+            sculta = final.rustPlatform.buildRustPackage rec {
+              pname = "sculta";
+              version = "0.4.7";
               src = final.fetchFromGitHub {
                 owner = "wrong-nebula";
-                repo = "forma";
+                repo = "sculta";
                 tag = "v${version}";
-                hash = "sha256-TFRYByBbfQEBIibyqZto7cDuBwjLt8udbHlsqOSNtao=";
+                hash = "sha256-Sv9iPdXVYE4Zd2V4Jokvp388y4xrLvawy7nSg+D/LfE=";
               };
-              cargoHash = "sha256-SN0u/WNJIpPQZslwyXZENcWYnSPW2PDBVeh+xJBT0tw=";
-              cargoBuildFlags = [ "-p" "forma-cli" "-p" "forma-mcp" ];
+              cargoHash = "sha256-sALel87L/uyPORFIxBDBq9iakhQ1xzxLqWj7Igp6mhw=";
+              cargoBuildFlags = [ "-p" "sculta-cli" "-p" "sculta-mcp" ];
               cargoTestFlags = cargoBuildFlags;
               meta = {
                 description = "Headless 3D polyhedral modeling engine for AI agents";
-                homepage = "https://github.com/wrong-nebula/forma";
+                homepage = "https://github.com/wrong-nebula/sculta";
                 license = final.lib.licenses.gpl3Plus;
-                mainProgram = "forma";
+                mainProgram = "sculta";
               };
             };
 

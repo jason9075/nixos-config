@@ -90,7 +90,7 @@
   users.users.${userSettings.username} = {
     isNormalUser = true;
     description = userSettings.name;
-    extraGroups = [ "networkmanager" "wheel" "docker" "input"];
+    extraGroups = [ "networkmanager" "wheel" "docker" "input" "uinput" "dialout"];
     shell = pkgs.zsh;
     packages = with pkgs; [ firefox ];
   };
@@ -117,6 +117,17 @@
   # gpu-screen-recorder: setcap wrapper for gsr-kms-server so recording
   # doesn't need a polkit/root prompt each time.
   programs.gpu-screen-recorder.enable = true;
+
+  # Stream the Hyprland desktop to Moonlight on the living-room TV.
+  # Disabled for now; flip `enable` back on to stream again.
+  services.sunshine = {
+    enable = false;
+    autoStart = true;
+    openFirewall = true;
+    capSysAdmin = true; # Allow DRM/KMS capture on Wayland.
+    # NVENC is compiled out of the default package without CUDA support.
+    package = pkgs.sunshine.override { cudaSupport = true; };
+  };
 
   # Color scheme
   stylix.enable = true;
@@ -160,6 +171,8 @@
 
   # Open ports in the firewall. 8000 for web development
   networking.firewall.allowedTCPPorts = [ 8000 37020 37021 9876 8211 8080 8081 8082 7333 21118 ];
+  # Chrome discovers Google Cast receivers through mDNS on the wired LAN.
+  networking.firewall.interfaces.enp6s0.allowedUDPPorts = [ 5353 ];
   # networking.firewall.allowedUDPPorts = [ ... ];
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
@@ -170,6 +183,11 @@
   nix.settings.auto-optimise-store = true;
   nix.settings.warn-dirty = false;
   nix.settings.allowed-users = [ "root" userSettings.username ];
+  # codex-nix 的 release tarball 直接走 GitHub 很慢；cachix 有同 hash 的 FOD 可直接 substitute。
+  nix.settings.extra-substituters = [ "https://codex-cli.cachix.org" ];
+  nix.settings.extra-trusted-public-keys = [
+    "codex-cli.cachix.org-1:1Br3H1hHoRYG22n//cGKJOk3cQXgYobUel6O8DgSing="
+  ];
 
   # use for nvidia physx
   programs.nix-ld.enable = true;
@@ -190,7 +208,8 @@
   fileSystems."/home/jason9075/data" = {
     device = "/dev/disk/by-uuid/d497f145-bc34-4ae5-83a3-05b7386ec412";
     fsType = "ext4";
-    options = [ "defaults" "user" "rw" ];
+    # "user" 會隱含 noexec/nosuid/nodev；專案腳本與 venv 需要執行權，故補回 "exec"。
+    options = [ "defaults" "user" "exec" "rw" ];
   };
 
 }

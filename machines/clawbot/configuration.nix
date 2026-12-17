@@ -268,6 +268,11 @@
   nix.settings.allowed-users = [ "root" userSettings.username ];
   nix.settings.substituters = [ "https://cache.nixos.org/" "https://cache.garnix.io" ];
   nix.settings.trusted-public-keys = [ "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY=" "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g=" ];
+  # codex-nix 的 release tarball 直接走 GitHub 很慢；cachix 有同 hash 的 FOD 可直接 substitute。
+  nix.settings.extra-substituters = [ "https://codex-cli.cachix.org" ];
+  nix.settings.extra-trusted-public-keys = [
+    "codex-cli.cachix.org-1:1Br3H1hHoRYG22n//cGKJOk3cQXgYobUel6O8DgSing="
+  ];
   
   programs.nix-ld.enable = true;
   programs.nix-ld.libraries = with pkgs; [

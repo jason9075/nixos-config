@@ -8,29 +8,6 @@ let
       ${coreutils}/bin/mkdir -p $out/share/applications
       ${gnused}/bin/sed 's#${from}#${to}#g' < ${pkg}/share/applications/${appName}.desktop > $out/share/applications/${appName}.desktop ''));
 
-  # `programs.hyprland` grants the Hyprland binary CAP_SYS_NICE (via
-  # security.wrappers) so the compositor can self-renice to SCHED_RR. Linux
-  # keeps that capability in the *ambient* set, which every exec()'d child
-  # inherits down the whole tree (Hyprland -> terminal -> shell -> discord).
-  # Discord runs through buildFHSEnv, which shells out to bwrap; bwrap refuses
-  # to run for a non-setuid caller that unexpectedly carries capabilities
-  # ("bwrap: Unexpected capabilities but not setuid, old file caps config?").
-  # Re-exec through a throwaway systemd-run unit with an explicit empty
-  # AmbientCapabilities= to strip it before bwrap ever sees it, without
-  # touching Hyprland's own CAP_SYS_NICE. Wraps both `discord` and `Discord`
-  # since the .desktop launcher's Exec= uses the latter.
-  discordCapFix = symlinkJoin {
-    name = "discord-capfix";
-    paths = [ discord ];
-    buildInputs = [ makeWrapper ];
-    postBuild = ''
-      for bin in discord Discord; do
-        rm -f "$out/bin/$bin"
-        makeWrapper ${systemd}/bin/systemd-run "$out/bin/$bin" \
-          --add-flags "--user --quiet --collect -p AmbientCapabilities= -- ${discord}/bin/$bin"
-      done
-    '';
-  };
 in {
   home.username = userSettings.username;
   home.homeDirectory = "/home/${userSettings.username}";
@@ -153,6 +130,7 @@ in {
     opencode
     claude-code
     just
+    tlaplus
 
     # CLI
     htop
@@ -179,8 +157,6 @@ in {
     libwebp
     gdu
     gh
-    # gh-copilot
-    aichat
     cloudflared
     tokei
 
@@ -208,8 +184,9 @@ in {
 
     # Communication
     slack
-    zoom-us
-    discordCapFix
+    # buildFHSEnv apps: bwrap dies on Hyprland's inherited ambient CAP_SYS_NICE
+    (stripAmbientCaps zoom-us)
+    (stripAmbientCaps discord)
     # webcord
 
     # Network
@@ -228,12 +205,12 @@ in {
     obs-studio
     vlc
     shotcut # Video Editor
-    blender
     # davinci-resolve # Video Editor
     audacity
     # piper-tts # text-to-speech
     meshlab
     libresprite
+    sox
 
     # Misc
     wl-clipboard
@@ -246,9 +223,9 @@ in {
     inputs.hypr-computer-use-mcp.packages.x86_64-linux.default
     # 3D modeling CLI + MCP server for AI agents (overlay in flake.nix). The MCP server is not
     # wired into any client by Nix; register it once per client after switching:
-    #   claude mcp add -s user forma -- forma-mcp
-    #   codex mcp add forma -- forma-mcp
-    forma
+    #   claude mcp add -s user sculta -- sculta-mcp
+    #   codex mcp add sculta -- sculta-mcp
+    sculta
     inputs.herdr.packages.x86_64-linux.default
     inputs.fabric.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
