@@ -209,7 +209,9 @@ let
       "format" = "{icon} {text}";
       "format-icons" = "󰖂 ";
       # "on-click"= "~/nixos-config/scripts/rofi_vpn.sh";
-      "on-click" = "sudo vpnc ~/.vpnc/astra.conf";
+      # Toggle the NM/libreswan profile from system/networking/astra-vpn.nix.
+      "on-click" = "nmcli -t connection show --active Astra-IPsec | grep -q . "
+        + "&& nmcli connection down Astra-IPsec || nmcli connection up Astra-IPsec";
       "tooltip" = false;
     };
     "custom/notification" = {

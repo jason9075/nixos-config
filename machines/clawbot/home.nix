@@ -100,7 +100,6 @@ in {
 
     # Network
     networkmanager
-    networkmanager-vpnc
 
     # Multimedia
     gimp

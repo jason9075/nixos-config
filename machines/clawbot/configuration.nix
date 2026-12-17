@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ../../system/networking/wireguard.nix
+    ../../system/networking/astra-vpn.nix
     ../../system/gui/thunar.nix
     ../../system/gui/fonts
     ../../system/keyboards/keyd.nix
@@ -25,7 +26,6 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-  networking.networkmanager.plugins = with pkgs; [ networkmanager-vpnc ];
   networking.useDHCP = false;
 
   # Set your time zone.

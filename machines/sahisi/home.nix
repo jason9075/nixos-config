@@ -75,7 +75,7 @@ in {
     fzf
     kitty
     tmux
-    neofetch
+    fastfetch
     tree
     russ
     libwebp

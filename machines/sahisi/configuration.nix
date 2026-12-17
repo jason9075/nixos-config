@@ -3,6 +3,7 @@
 {
   imports = [
     ./hardware-configuration.nix
+    ../../system/networking/astra-vpn.nix
     ../../system/gui/hyprland.nix
     ../../system/gui/thunar.nix
     ../../system/gui/fonts
@@ -25,7 +26,6 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-  networking.networkmanager.plugins = with pkgs; [ networkmanager-vpnc ];
 
   # Set your time zone.
   time.timeZone = systemSettings.timezone;
