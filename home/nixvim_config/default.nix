@@ -6,6 +6,15 @@
     default = false;
     description = "Enable Copilot for auto complete or not.";
   };
+  options.nixvim_config.heavyTooling.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = ''
+      Enable tooling that drags in large closures: clangd and clang_format (~1.5 GiB of
+      LLVM), gopls and gofmt (Go toolchain), marksman (.NET runtime) and markdown-preview
+      (bundled Node app).
+    '';
+  };
   imports = [ ./keybindings.nix ./lsp.nix ];
   config = {
 
@@ -197,7 +206,7 @@
         };
         harpoon.enable = true;
 
-        markdown-preview.enable = true;
+        markdown-preview.enable = config.nixvim_config.heavyTooling.enable;
         markview.enable = true;
         # outline.nvim was dropped from nixvim; not replacing it.
       };

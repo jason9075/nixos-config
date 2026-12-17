@@ -111,6 +111,7 @@ in {
     ../../home/keyboards/fcitx.nix
   ];
   nixvim_config.copilot.enable = false;
+  nixvim_config.heavyTooling.enable = false;
   eww_config.pomodoro.enable = true;
   eww_config.widgets.enable = true;
   hyprland_config.barToggleCommand = "ags request toggle-bar";

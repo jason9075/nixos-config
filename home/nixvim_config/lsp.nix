@@ -1,17 +1,18 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
-{
+let heavy = config.nixvim_config.heavyTooling.enable;
+in {
   programs.nixvim.plugins = {
     lsp = {
       enable = true;
       servers = {
         pyright = { enable = true; };
         bashls = { enable = true; };
-        marksman = { enable = true; };
+        marksman = { enable = heavy; };
         dockerls = { enable = true; };
-        gopls = { enable = true; };
+        gopls = { enable = heavy; };
         clangd = {
-          enable = true;
+          enable = heavy;
           filetypes = [ "c" "cpp" "objc" "objcpp" "cuda" ];
         };
         eslint = { enable = true; };
@@ -51,7 +52,7 @@
       enable = true;
       sources = {
         formatting = {
-          gofmt.enable = true;
+          gofmt.enable = heavy; # pulls the whole Go toolchain
           nixfmt.enable = true;
           hclfmt.enable = true;
           prettierd.enable = true;
@@ -69,7 +70,7 @@
             settings = { extra_args = [ "--fast" ]; };
           };
           clang_format = {
-            enable = true;
+            enable = heavy; # clang-tools -> full clang/LLVM
             settings = {
               withArgs = # lua
                 ''
