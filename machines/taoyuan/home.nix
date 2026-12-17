@@ -108,7 +108,6 @@ in {
     wireguard-tools
 
     # GUI
-    hyprland
     pyprland
     awww
     grim # Screenshot

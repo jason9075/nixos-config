@@ -83,7 +83,6 @@ in {
     samba
 
     # GUI
-    hyprland
     pyprland
     hyprcursor
     awww

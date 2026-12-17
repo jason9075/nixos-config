@@ -162,7 +162,6 @@ in {
     tokei
 
     # GUI
-    hyprland
     pyprland
     hyprcursor
     awww
