@@ -17,6 +17,23 @@
 {
   networking.networkmanager.plugins = [ pkgs.networkmanager-libreswan ];
 
+  # Policy-based IPsec has no tunnel interface to carry an MTU, and ESP-in-UDP
+  # leaves ~1350 bytes of path MTU while ICMP frag-needed never makes it back:
+  # SSH stalls at KEX_ECDH_REPLY. Clamp the MSS we advertise to office hosts so
+  # they never send segments that would not fit (old vpnc profile used MTU 1350).
+  networking.firewall.extraCommands = ''
+    iptables -t mangle -N astra-mss 2>/dev/null || true
+    iptables -t mangle -F astra-mss
+    iptables -t mangle -A astra-mss -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
+    iptables -t mangle -C OUTPUT -d 192.168.0.0/16 -j astra-mss 2>/dev/null \
+      || iptables -t mangle -A OUTPUT -d 192.168.0.0/16 -j astra-mss
+  '';
+  networking.firewall.extraStopCommands = ''
+    iptables -t mangle -D OUTPUT -d 192.168.0.0/16 -j astra-mss 2>/dev/null || true
+    iptables -t mangle -F astra-mss 2>/dev/null || true
+    iptables -t mangle -X astra-mss 2>/dev/null || true
+  '';
+
   services.libreswan = {
     enable = true;
     # Libreswan 5 drops IKEv1 globally (RFC 9395); the Astra gateway is IKEv1-only.
