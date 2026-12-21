@@ -115,6 +115,12 @@ in {
   eww_config.pomodoro.enable = true;
   eww_config.widgets.enable = true;
   hyprland_config.barToggleCommand = "ags request toggle-bar";
+  # zenoh-robotics-lab viewer: its F2 terminal is a second window (app_id zlab-terminal).
+  wayland.windowManager.hyprland.settings.windowrule = [
+    "float on, match:class ^(zlab-terminal)$"
+    "size 900 460, match:class ^(zlab-terminal)$"
+    "center on, match:class ^(zlab-terminal)$"
+  ];
 
   home.packages = with pkgs; [
     # Development
