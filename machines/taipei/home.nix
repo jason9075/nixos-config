@@ -221,6 +221,7 @@ in {
     wtype
     tree-sitter
     cachix
+    claude-desktop # overlay in flake.nix (patched k3d3 flake, FHS-wrapped)
 
     inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-cli
     inputs.codex-nix.packages.x86_64-linux.default

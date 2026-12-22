@@ -87,6 +87,30 @@
               };
             };
 
+            # k3d3/claude-desktop-linux-flake is unmaintained since 2025-11 and
+            # still takes `nodePackages.asar`, which nixpkgs has since removed.
+            # Reuse its package files with our pkgs and feed top-level `asar`;
+            # the FHS env mirrors upstream's `claude-desktop-with-fhs` so MCP
+            # servers launched by the app find node/uv/docker.
+            claude-desktop =
+              let
+                src = inputs.claude-desktop;
+                unwrapped = final.callPackage "${src}/pkgs/claude-desktop.nix" {
+                  nodePackages = { inherit (final) asar; };
+                  patchy-cnb = final.callPackage "${src}/pkgs/patchy-cnb.nix" { };
+                };
+              in
+              final.buildFHSEnv {
+                name = "claude-desktop";
+                targetPkgs = p: with p; [ docker glibc openssl nodejs uv ];
+                runScript = "${unwrapped}/bin/claude-desktop";
+                extraInstallCommands = ''
+                  mkdir -p $out/share/applications $out/share/icons
+                  cp ${unwrapped}/share/applications/claude.desktop $out/share/applications/
+                  cp -r ${unwrapped}/share/icons/* $out/share/icons/
+                '';
+              };
+
             # nixpkgs builds libreswan without DH group 2 (modp1024), but the
             # legacy Cisco IKEv1 gateway behind the Astra VPN (formerly reached
             # via the removed networkmanager-vpnc) still negotiates it.
